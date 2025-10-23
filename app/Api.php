@@ -13,8 +13,8 @@ namespace App;
 /**
  * Класс для работы с API
  *
- * @author		User Name
- * @version		v.1.0 (dd/mm/yyyy)
+ * @author		Elena Sterkhova
+ * @version		v.1.0 (23/10/2025)
  */
 class Api
 {
@@ -23,8 +23,8 @@ class Api
     /**
      * Заполняет строковый шаблон template данными из объекта object
      *
-     * @author		User Name
-     * @version		v.1.0 (dd/mm/yyyy)
+     * @author		Elena Sterkhova
+     * @version		v.1.0 (23/10/2025)
      * @param		array $array
      * @param		string $template
      * @return		string

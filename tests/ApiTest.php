@@ -8,8 +8,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Тест для проверки класса Api
  *
- * @author
- * @version		v.1.0 (dd/mm/yyyy)
+ * @author      Elena Sterkhova
+ * @version		v.1.0 (23/10/2025)
  */
 class ApiTest extends TestCase
 {
@@ -21,7 +21,14 @@ class ApiTest extends TestCase
         $this->api = new Api();
     }
 
-    public static function provideApiPathData() : array
+    /**
+     * Дата-провайдер с данными для проверки
+     *
+     * @author		Elena Sterkhova
+     * @version        v.1.0 (23/10/2025)
+     * @return array
+     */
+    public static function provide_api_path_data() : array
     {
         return [
             [['id' => 20, 'name' => 'John Dow'], "/api/items/%id%/%name%", '/api/items/20/John%20Dow'],
@@ -31,11 +38,17 @@ class ApiTest extends TestCase
     }
 
     /**
+     * Проверяет корректность формируемых path
      *
-     * @dataProvider provideApiPathData
+     * @author		Elena Sterkhova
+     * @version        v.1.0 (23/10/2025)
+     * @param array $user_data
+     * @param string $api_path_template
+     * @param string $expected_path
+     * @return void
      */
     #[\PHPUnit\Framework\Attributes\Test]
-    #[\PHPUnit\Framework\Attributes\DataProvider('provideApiPathData')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('provide_api_path_data')]
     public function check_api_path_test(array $user_data, string $api_path_template, string $expected_path) : void
     {
         $api_path = $this->api->get_api_path($user_data, $api_path_template);
