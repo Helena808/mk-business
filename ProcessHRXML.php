@@ -76,68 +76,6 @@ class ProcessHRXML extends Command
         \Log::info('--- Finished import from hr-xml files. DB transaction closed. ---');
     }
 
-    private function setConfigs(): void
-    {
-        $this->info('--- Start setting config for import from hr-xml files ---');
-        \Log::info('--- Start setting config for import from hr-xml files ---');
-        $this->disk = config('hihub.zup_sync.files_location.disk');
-        $this->directory = config('hihub.zup_sync.files_location.directory');
-
-        $this->setScopeOnRootWorkspace();
-        $this->setRootOrganisation();
-    }
-
-    private function setScopeOnRootWorkspace(): void
-    {
-        if ($default_root_workspace_id = config("hihub.workspaces.default_root"))
-            $this->root_workspace = Workspace::find($default_root_workspace_id);
-        else
-            throw new \RuntimeException('BOX_ROOT_WORKSPACE_ID is not defined');
-
-        if (!$this->root_workspace)
-            throw new \RuntimeException('Root workspace not exists');
-
-        ACLManager::scope()->to($this->root_workspace);
-    }
-
-    private function setRootOrganisation(): void
-    {
-        if ($root_organisation_id = config("hihub.zup_sync.root_organisation_id"))
-            $this->root_organisation_id = Department::find($root_organisation_id)->getKey();
-        else
-            throw new \RuntimeException('ZUP_ROOT_ORGANISATION_ID is not defined');
-
-        if (!$this->root_organisation_id)
-            throw new \RuntimeException('Root organisation not exists');
-    }
-
-    private function clearOldProcessedFiles(): void
-    {
-        try {
-            $processedDirectory = $this->directory . '/processed';
-            // Turn off scope on workspace to find directory in /application/storage/app/hr-xml/
-            // not in /application/storage/app/hh_workspace_<id>/hr-xml/
-            ACLManager::scope()->onceTo(null, function () use ($processedDirectory) {
-                return Storage::disk($this->disk)->deleteDirectory($processedDirectory);
-            });
-            $this->info("Directory processed deleted.");
-        } catch (\Exception $e) {
-            $this->info("Cant delete 'processed' directory with previous files. Go on sync...");
-            \Log::error("Cant delete 'processed' directory with previous files. Go on sync...");
-        }
-    }
-
-    private function moveProcessedFile($file): void
-    {
-        $processedDirectory = $this->directory . '/processed';
-        // Turn off scope on workspace to find file in /application/storage/app/hr-xml/
-        // not in /application/storage/app/hh_workspace_<id>/hr-xml/
-        ACLManager::scope()->onceTo(null, function () use ($file, $processedDirectory) {
-            return Storage::disk($this->disk)->move($file, $processedDirectory . '/' . basename($file));
-        });
-        $this->info("File $file moved to processed directory.");
-    }
-
     private function processFile(string $file): void
     {
         // Turn off scope on workspace to find file in /application/storage/app/hr-xml/
